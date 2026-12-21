@@ -788,8 +788,6 @@ class slider_with_text:
             x = self.x - obj.get_width() // 2
         else:
             x = self.x
-        if "top" in self.pivot:
-            y = self.y - obj.get_height()
         y = self.y
         self.slider.surface.blit(obj, (x, y))
 
