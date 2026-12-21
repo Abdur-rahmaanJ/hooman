@@ -117,6 +117,10 @@ class Hooman:
         self.set_caption("hooman window")
 
         self._rotation = 0
+        self._tx = 0
+        self._ty = 0
+        self._sx = 1
+        self._sy = 1
         self._alpha = 255
         self._fill = (255, 255, 255)
         self._stroke = (255, 255, 255)
@@ -265,11 +269,31 @@ class Hooman:
         verify_func_param(self.rotate, param_types, locals())
         self._rotation = angle % 360
 
+    def translate(self, dx, dy):
+        """Offset subsequent draw calls"""
+        self._tx += dx
+        self._ty += dy
+
+    def scale(self, sx, sy=None):
+        """Scale subsequent draw calls about each shape's center"""
+        if sy is None:
+            sy = sx
+        self._sx *= sx
+        self._sy *= sy
+
     def push_matrix(self):
-        self._matrix_stack.append(self._rotation)
+        self._matrix_stack.append(
+            (self._rotation, self._tx, self._ty, self._sx, self._sy)
+        )
 
     def pop_matrix(self):
-        self._rotation = self._matrix_stack.pop()
+        (
+            self._rotation,
+            self._tx,
+            self._ty,
+            self._sx,
+            self._sy,
+        ) = self._matrix_stack.pop()
 
     #
     # shapes
@@ -284,7 +308,25 @@ class Hooman:
         }
         verify_func_param(self.ellipse, param_types, locals())
 
-        pygame.draw.ellipse(self.screen, self._fill, (x, y, width, height))
+        if self._rotation % 360 == 0 and self._sx == 1 and self._sy == 1:
+            pygame.draw.ellipse(
+                self.screen, self._fill, (x + self._tx, y + self._ty, width, height)
+            )
+        else:
+            cx = x + width / 2 + self._tx
+            cy = y + height / 2 + self._ty
+            rx = width * self._sx / 2
+            ry = height * self._sy / 2
+            ang = radians(self._rotation)
+            cos_a, sin_a = cos(ang), sin(ang)
+            points = []
+            for i in range(48):
+                t = 2 * pi * i / 48
+                px, py = rx * cos(t), ry * sin(t)
+                points.append(
+                    (cx + px * cos_a - py * sin_a, cy + px * sin_a + py * cos_a)
+                )
+            pygame.draw.polygon(self.screen, self._fill, points)
 
         if self._svg:
             attributes = {
@@ -312,28 +354,31 @@ class Hooman:
             "height": [[int, float], []],
         }
         verify_func_param(self.rect, param_types, locals())
-        if self._rotation % 360 == 0:
-            pygame.draw.rect(self.screen, self._fill, (x, y, width, height))
+        if self._rotation % 360 == 0 and self._sx == 1 and self._sy == 1:
+            pygame.draw.rect(
+                self.screen, self._fill, (x + self._tx, y + self._ty, width, height)
+            )
 
             if self._svg:
                 attributes = {
-                    "x": x,
-                    "y": y,
+                    "x": x + self._tx,
+                    "y": y + self._ty,
                     "width": width,
                     "height": height,
                     "fill": f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})",
                     "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
                     "stroke-width": self._stroke_weight,
-                    "transform": f"rotate({self._rotation}, {x}, {y})",  # "translate(30,40) rotate(45)'
+                    "transform": f"rotate({self._rotation}, {x + self._tx}, {y + self._ty})",  # "translate(30,40) rotate(45)'
                 }
                 svg_element = SVG.tag("rect", attributes=attributes, self_close=True)
                 self._svg_commands.append(svg_element)
         else:
-            cx = x + width / 2
-            cy = y + height / 2
+            cx = x + width / 2 + self._tx
+            cy = y + height / 2 + self._ty
             ang = radians(self._rotation)
             cos_a, sin_a = cos(ang), sin(ang)
-            hw, hh = width / 2, height / 2
+            hw = width * self._sx / 2
+            hh = height * self._sy / 2
             corners = []
             for dx, dy in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)):
                 corners.append(
@@ -366,7 +411,7 @@ class Hooman:
         font = self._get_font()
         text = font.render(letters, True, self._fill)
         text = pygame.transform.rotate(text, self._rotation)
-        self.screen.blit(text, (x, y))
+        self.screen.blit(text, (x + self._tx, y + self._ty))
 
         if self._svg:
             attributes = {
@@ -394,7 +439,7 @@ class Hooman:
         pygame.draw.arc(
             self.screen,
             self._stroke,
-            [x, y, width, height],
+            [x + self._tx, y + self._ty, width, height],
             start_angle,
             end_angle,
             self._stroke_weight,
@@ -407,21 +452,20 @@ class Hooman:
         self._polygon_coords.append(coord)
 
     def end_shape(self, fill=1):
+        points = [(p[0] + self._tx, p[1] + self._ty) for p in self._polygon_coords]
         if fill:
-            pygame.draw.polygon(self.screen, self._fill, self._polygon_coords)
+            pygame.draw.polygon(self.screen, self._fill, points)
             svg_fill = f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})"
         else:
-            pygame.draw.polygon(
-                self.screen, self._fill, self._polygon_coords, self._stroke_weight
-            )
+            pygame.draw.polygon(self.screen, self._fill, points, self._stroke_weight)
             svg_fill = "none"
 
         if self._svg:
-            points = []
-            for p in self._polygon_coords:
-                points.append(f"{p[0]},{p[1]}")
+            svg_points = []
+            for p in points:
+                svg_points.append(f"{p[0]},{p[1]}")
             attributes = {
-                "points": " ".join(points),
+                "points": " ".join(svg_points),
                 "fill": svg_fill,
                 "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
                 "stroke-width": self._stroke_weight,
@@ -431,19 +475,20 @@ class Hooman:
             self._svg_commands.append(svg_element)
 
     def polygon(self, coords, fill=1):
+        points = [(p[0] + self._tx, p[1] + self._ty) for p in coords]
         if fill:
-            pygame.draw.polygon(self.screen, self._fill, coords)
+            pygame.draw.polygon(self.screen, self._fill, points)
             svg_fill = f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})"
         else:
-            pygame.draw.polygon(self.screen, self._fill, coords, self._stroke_weight)
+            pygame.draw.polygon(self.screen, self._fill, points, self._stroke_weight)
             svg_fill = "none"
 
         if self._svg:
-            points = []
-            for p in coords:
-                points.append(f"{p[0]},{p[1]}")
+            svg_points = []
+            for p in points:
+                svg_points.append(f"{p[0]},{p[1]}")
             attributes = {
-                "points": " ".join(points),
+                "points": " ".join(svg_points),
                 "fill": svg_fill,
                 "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
                 "stroke-width": self._stroke_weight,
@@ -460,6 +505,17 @@ class Hooman:
             "y2": [[int, float], []],
         }
         verify_func_param(self.line, param_types, locals())
+        x1 += self._tx
+        y1 += self._ty
+        if self._sx != 1 or self._sy != 1 or self._rotation % 360 != 0:
+            ang = radians(self._rotation)
+            cos_a, sin_a = cos(ang), sin(ang)
+            dx, dy = (x2 - x1) * self._sx, (y2 - y1) * self._sy
+            x2 = x1 + dx * cos_a - dy * sin_a
+            y2 = y1 + dx * sin_a + dy * cos_a
+        else:
+            x2 += self._tx
+            y2 += self._ty
         pygame.draw.line(
             self.screen, self._stroke, [x1, y1], [x2, y2], self._stroke_weight
         )
@@ -547,7 +603,13 @@ class Hooman:
     def fill_arc(self, x, y, radius, startangle, endangle, start_rad=0):
         for r in range(start_rad, radius):
             pygame.gfxdraw.arc(
-                self.screen, x, y, r, int(startangle), int(endangle), self._fill
+                self.screen,
+                int(x + self._tx),
+                int(y + self._ty),
+                r,
+                int(startangle),
+                int(endangle),
+                self._fill,
             )
 
     #
