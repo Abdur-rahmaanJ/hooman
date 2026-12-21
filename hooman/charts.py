@@ -1,5 +1,3 @@
-import copy
-
 from .check import check_params
 
 
@@ -192,8 +190,8 @@ def linechart(hapi, x, y, w, h, params):
         hapi.pop_matrix()
         x_val += (options["range_x"][1] - options["range_x"][0]) // options["ticks_x"]
 
-    for l_index, line in enumerate(copy.deepcopy(options["lines"])):
-        for i, d in enumerate(copy.deepcopy(line["data"])):
+    for line in options["lines"]:
+        for i, d in enumerate(line["data"]):
 
             try:
                 x1 = hapi.constrain(
