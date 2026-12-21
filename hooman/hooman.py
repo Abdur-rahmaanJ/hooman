@@ -1,4 +1,3 @@
-import sys
 import os 
 import shutil
 import uuid
@@ -784,7 +783,7 @@ class Hooman:
     def save_record(self, path, framerate=25):
 
         if ('record_counter' not in self._session_vars):
-            sys.exit('You must .record before using .save_record')
+            raise RuntimeError('You must .record before using .save_record')
 
         max_records = len(str(self._session_vars['record_counter']))
 
@@ -803,8 +802,7 @@ class Hooman:
                 shutil.rmtree( 'hoomanvid' )
             except FileNotFoundError:
                 pass
-            sys.exit("You need to pip install ffmpeg-python and ensure ffmpeg is installed to use this feature")
-        
+            raise RuntimeError("You need to pip install ffmpeg-python and ensure ffmpeg is installed to use this feature")        
         (
             ffmpeg
             .input('hoomanvid/*.png', pattern_type='glob', framerate=framerate)

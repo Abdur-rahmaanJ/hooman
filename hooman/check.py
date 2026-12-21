@@ -1,7 +1,5 @@
-import sys
 from .result import Result
 import inspect
-import traceback
 
 
 def check_scatter_chart(option, value):
@@ -19,7 +17,7 @@ def check_params(params, options, funcname):
     for k in params:
         if k not in options:
             keys_list = ", ".join(list(options.keys()))
-            sys.exit(
+            raise ValueError(
                 f'Option "{k}" for {funcname} is not valid, available options: '
                 + keys_list
             )
@@ -86,55 +84,21 @@ def check_value(val, type_, value_name, range_=None):
 
 
 def verify_func_param(method, param_types, locals_):
-    try:
-        param_names = inspect.getfullargspec(method)[0]
-        for param in param_names:
-            if param not in ["self"]:
-                verif = check_value(
-                    locals_[param],
-                    param_types[param][0],
-                    param,
-                    range_=param_types[param][1],
-                )
-                if not verif.success:
-                    raise Exception(verif.error)
-    except Exception as e:
-        filename = traceback.extract_stack()[0].filename
-        line = traceback.extract_stack()[0].line
-        lineno = traceback.extract_stack()[0].lineno
-
-        print(
-            "Hooman",
-            type(e).__name__,  # TypeError
-            "in file",
-            filename,  # /tmp/example.py
-            "at line",
-            lineno,  # 2
-        )
-        print(">>>", line)
-        print(str(e))
-        sys.exit()
+    param_names = inspect.getfullargspec(method)[0]
+    for param in param_names:
+        if param not in ["self"]:
+            verif = check_value(
+                locals_[param],
+                param_types[param][0],
+                param,
+                range_=param_types[param][1],
+            )
+            if not verif.success:
+                raise TypeError(verif.error)
 
 
 def verify_color(colors=[]):
     for color in colors:
-        try:
-            verif = check_color(color)
-            if not verif.success:
-                raise Exception(verif.error)
-        except Exception as e:
-            filename = traceback.extract_stack()[0].filename
-            line = traceback.extract_stack()[0].line
-            lineno = traceback.extract_stack()[0].lineno
-
-            print(
-                "Hooman",
-                type(e).__name__,  # TypeError
-                "in file",
-                filename,  # /tmp/example.py
-                "at line",
-                lineno,  # 2
-            )
-            print(">>>", line)
-            print(str(e))
-            sys.exit()
+        verif = check_color(color)
+        if not verif.success:
+            raise ValueError(verif.error)
