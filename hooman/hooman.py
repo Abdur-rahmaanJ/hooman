@@ -836,7 +836,7 @@ class Hooman:
 
     def year(self):
         d = datetime.datetime.now()
-        return d.hour
+        return d.year
 
     def millis(self):
         return (time.time() - self._start_millis) * 1000
