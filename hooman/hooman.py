@@ -123,11 +123,11 @@ class Hooman:
         self._stroke_weight = 0
         self._font_name = "freesansbold.ttf"
         self._font_size = 32
-        self._font = pygame.font.Font(self._font_name, self._font_size)
         self._matrix_stack = []
 
         self.sysfont = "comicsansms"
         self._font_size = 10
+        self._font = pygame.font.SysFont(self.sysfont, self._font_size)
         self.pygame = pygame
         self.mouse_test_x = 0
         self.clock = pygame.time.Clock()
