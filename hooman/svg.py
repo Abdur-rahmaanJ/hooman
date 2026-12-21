@@ -22,6 +22,9 @@ class SVG:
 
     @classmethod
     def save(cls, commands, path, width, height):
+        if len(commands) == 0:
+            print("warning! SVG mode not enabled!")
+            return
         commands_str = "\n".join(commands)
         string = f"""
 <svg version="1.1"
@@ -36,6 +39,4 @@ class SVG:
         with open(path, "w+") as f:
             f.write(string)
 
-        if len(commands) == 0:
-            print("warning! SVG mode not enabled!")
         print("saved svg to", path)
