@@ -491,7 +491,7 @@ class Hooman:
             size_y,
             param_options,
             self._rotation,
-            fill=False,
+            fill=fill,
         )
 
     def smooth_star(self, x_coord, y_coord, size_x, size_y, n1=0.20, fill=False):
