@@ -747,7 +747,8 @@ class slider_with_text:
         self.pivot = options["pivot"]
         if self.pivot not in [
             "top_left",
-            "top_right, bottom_left",
+            "top_right",
+            "bottom_left",
             "bottom_right",
             "top",
             "bottom",
