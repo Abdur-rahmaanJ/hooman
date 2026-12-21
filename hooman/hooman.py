@@ -67,7 +67,7 @@ class Hooman:
         self.HEIGHT = HEIGHT
         self.PI = pi
         self.HALF_PI = pi / 2 
-        self.QUARTER_PI = 0.75 * pi 
+        self.QUARTER_PI = 0.25 * pi 
         self.TWO_PI = 2 * pi
         self.TAU = 2 * pi
 
