@@ -420,7 +420,7 @@ class Hooman:
 
         if self._svg:
             points = []
-            for p in self._polygon_coords:
+            for p in coords:
                 points.append(f"{p[0]},{p[1]}")
             attributes = {
                 "points": " ".join(points),
