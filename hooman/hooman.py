@@ -426,13 +426,11 @@ class Hooman:
             self._emit_svg(
                 "text",
                 {
-                    "x": x,
-                    "y": y,
+                    "x": x + self._tx,
+                    "y": y + self._ty,
                     "font-size": self._font_size,
-                    # 'fill': f'rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})',
-                    # 'stroke': f'rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})',
-                    # 'stroke-width': self.stroke_size,
-                    "transform": f"rotate({self._rotation}, {x}, {y})",  # "translate(30,40) rotate(45)'
+                    "fill": f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})",
+                    "transform": f"rotate({self._rotation}, {x + self._tx}, {y + self._ty})",  # "translate(30,40) rotate(45)'
                 },
                 content=letters,
             )
