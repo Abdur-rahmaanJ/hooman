@@ -319,6 +319,20 @@ class Hooman:
             pygame.draw.ellipse(
                 self.screen, self._fill, (x + self._tx, y + self._ty, width, height)
             )
+            if self._svg:
+                self._emit_svg(
+                    "ellipse",
+                    {
+                        "cx": x + width / 2 + self._tx,
+                        "cy": y + height / 2 + self._ty,
+                        "rx": width / 2,
+                        "ry": height / 2,
+                        "fill": f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})",
+                        "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
+                        "stroke-width": self._stroke_weight,
+                        "transform": f"rotate({self._rotation}, {x + width / 2 + self._tx}, {y + height / 2 + self._ty})",  # "translate(30,40) rotate(45)'
+                    },
+                )
         else:
             cx = x + width / 2 + self._tx
             cy = y + height / 2 + self._ty
@@ -334,21 +348,17 @@ class Hooman:
                     (cx + px * cos_a - py * sin_a, cy + px * sin_a + py * cos_a)
                 )
             pygame.draw.polygon(self.screen, self._fill, points)
-
-        if self._svg:
-            self._emit_svg(
-                "ellipse",
-                {
-                    "cx": x + width / 2 + self._tx,
-                    "cy": y + height / 2 + self._ty,
-                    "rx": width / 2,
-                    "ry": height / 2,
-                    "fill": f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})",
-                    "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
-                    "stroke-width": self._stroke_weight,
-                    "transform": f"rotate({self._rotation}, {x + width / 2 + self._tx}, {y + height / 2 + self._ty})",  # "translate(30,40) rotate(45)'
-                },
-            )
+            if self._svg:
+                svg_points = [f"{p[0]},{p[1]}" for p in points]
+                self._emit_svg(
+                    "polygon",
+                    {
+                        "points": " ".join(svg_points),
+                        "fill": f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})",
+                        "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
+                        "stroke-width": self._stroke_weight,
+                    },
+                )
 
     def circle(self, x, y, width):
         self.ellipse(x, y, width, width)
@@ -394,6 +404,17 @@ class Hooman:
                     (cx + dx * cos_a - dy * sin_a, cy + dx * sin_a + dy * cos_a)
                 )
             pygame.draw.polygon(self.screen, self._fill, corners)
+            if self._svg:
+                svg_points = [f"{p[0]},{p[1]}" for p in corners]
+                self._emit_svg(
+                    "polygon",
+                    {
+                        "points": " ".join(svg_points),
+                        "fill": f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})",
+                        "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
+                        "stroke-width": self._stroke_weight,
+                    },
+                )
 
     def square(self, x, y, width):
         self.rect(x, y, width, width)
