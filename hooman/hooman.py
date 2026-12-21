@@ -678,11 +678,11 @@ class Hooman:
         return t
 
     def _timer_update(self):
-        l = len(self._timers) - 1
-        for i, timer in enumerate(reversed(self._timers)):
-            t = timer.update()
-            if t:
-                del self._timers[l - i]
+        remaining = []
+        for timer in self._timers:
+            if not timer.update():
+                remaining.append(timer)
+        self._timers = remaining
 
     def hour(self) -> int:
         now = datetime.datetime.now()
