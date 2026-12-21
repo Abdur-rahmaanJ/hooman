@@ -396,6 +396,8 @@ def scatterchart(hapi, x, y, w, h, params):
     # print(xvals[:10], yvals[:10])
     # hapi.set_alpha(100)
 
+    legend_y = y + 10
+
     if options["hue"]:
         strong_blue = options["strong_color"]
         light_blue = options["light_color"]
