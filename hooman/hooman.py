@@ -336,18 +336,19 @@ class Hooman:
             pygame.draw.polygon(self.screen, self._fill, points)
 
         if self._svg:
-            attributes = {
-                "cx": x,
-                "cy": y,
-                "rx": width / 2,
-                "ry": height / 2,
-                "fill": f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})",
-                "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
-                "stroke-width": self._stroke_weight,
-                "transform": f"rotate({self._rotation}, {x}, {y})",  # "translate(30,40) rotate(45)'
-            }
-            svg_element = SVG.tag("ellipse", attributes=attributes, self_close=True)
-            self._svg_commands.append(svg_element)
+            self._emit_svg(
+                "ellipse",
+                {
+                    "cx": x,
+                    "cy": y,
+                    "rx": width / 2,
+                    "ry": height / 2,
+                    "fill": f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})",
+                    "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
+                    "stroke-width": self._stroke_weight,
+                    "transform": f"rotate({self._rotation}, {x}, {y})",  # "translate(30,40) rotate(45)'
+                },
+            )
 
     def circle(self, x, y, width):
         self.ellipse(x, y, width, width)
@@ -367,18 +368,19 @@ class Hooman:
             )
 
             if self._svg:
-                attributes = {
-                    "x": x + self._tx,
-                    "y": y + self._ty,
-                    "width": width,
-                    "height": height,
-                    "fill": f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})",
-                    "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
-                    "stroke-width": self._stroke_weight,
-                    "transform": f"rotate({self._rotation}, {x + self._tx}, {y + self._ty})",  # "translate(30,40) rotate(45)'
-                }
-                svg_element = SVG.tag("rect", attributes=attributes, self_close=True)
-                self._svg_commands.append(svg_element)
+                self._emit_svg(
+                    "rect",
+                    {
+                        "x": x + self._tx,
+                        "y": y + self._ty,
+                        "width": width,
+                        "height": height,
+                        "fill": f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})",
+                        "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
+                        "stroke-width": self._stroke_weight,
+                        "transform": f"rotate({self._rotation}, {x + self._tx}, {y + self._ty})",  # "translate(30,40) rotate(45)'
+                    },
+                )
         else:
             cx = x + width / 2 + self._tx
             cy = y + height / 2 + self._ty
@@ -421,17 +423,19 @@ class Hooman:
         self.screen.blit(text, (x + self._tx, y + self._ty))
 
         if self._svg:
-            attributes = {
-                "x": x,
-                "y": y,
-                "font-size": self._font_size,
-                # 'fill': f'rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})',
-                # 'stroke': f'rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})',
-                # 'stroke-width': self.stroke_size,
-                "transform": f"rotate({self._rotation}, {x}, {y})",  # "translate(30,40) rotate(45)'
-            }
-            svg_element = SVG.tag("text", content=letters, attributes=attributes)
-            self._svg_commands.append(svg_element)
+            self._emit_svg(
+                "text",
+                {
+                    "x": x,
+                    "y": y,
+                    "font-size": self._font_size,
+                    # 'fill': f'rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})',
+                    # 'stroke': f'rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})',
+                    # 'stroke-width': self.stroke_size,
+                    "transform": f"rotate({self._rotation}, {x}, {y})",  # "translate(30,40) rotate(45)'
+                },
+                content=letters,
+            )
 
     def arc(self, x, y, width, height, start_angle, end_angle):
         param_types = {
@@ -471,15 +475,16 @@ class Hooman:
             svg_points = []
             for p in points:
                 svg_points.append(f"{p[0]},{p[1]}")
-            attributes = {
-                "points": " ".join(svg_points),
-                "fill": svg_fill,
-                "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
-                "stroke-width": self._stroke_weight,
-                "transform": f"rotate({self._rotation})",  # "translate(30,40) rotate(45)'
-            }
-            svg_element = SVG.tag("polygon", attributes=attributes, self_close=True)
-            self._svg_commands.append(svg_element)
+            self._emit_svg(
+                "polygon",
+                {
+                    "points": " ".join(svg_points),
+                    "fill": svg_fill,
+                    "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
+                    "stroke-width": self._stroke_weight,
+                    "transform": f"rotate({self._rotation})",  # "translate(30,40) rotate(45)'
+                },
+            )
 
     def polygon(self, coords, fill=1):
         points = [(p[0] + self._tx, p[1] + self._ty) for p in coords]
@@ -494,15 +499,16 @@ class Hooman:
             svg_points = []
             for p in points:
                 svg_points.append(f"{p[0]},{p[1]}")
-            attributes = {
-                "points": " ".join(svg_points),
-                "fill": svg_fill,
-                "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
-                "stroke-width": self._stroke_weight,
-                "transform": f"rotate({self._rotation})",  # "translate(30,40) rotate(45)'
-            }
-            svg_element = SVG.tag("polygon", attributes=attributes, self_close=True)
-            self._svg_commands.append(svg_element)
+            self._emit_svg(
+                "polygon",
+                {
+                    "points": " ".join(svg_points),
+                    "fill": svg_fill,
+                    "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
+                    "stroke-width": self._stroke_weight,
+                    "transform": f"rotate({self._rotation})",  # "translate(30,40) rotate(45)'
+                },
+            )
 
     def line(self, x1, y1, x2, y2):
         param_types = {
@@ -528,17 +534,18 @@ class Hooman:
         )
 
         if self._svg:
-            attributes = {
-                "x1": x1,
-                "x2": x2,
-                "y1": y1,
-                "y2": y2,
-                "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
-                "stroke-width": self._stroke_weight,
-                "transform": f"rotate({self._rotation}, {x1}, {y1})",  # "translate(30,40) rotate(45)'
-            }
-            svg_element = SVG.tag("line", attributes=attributes, self_close=True)
-            self._svg_commands.append(svg_element)
+            self._emit_svg(
+                "line",
+                {
+                    "x1": x1,
+                    "x2": x2,
+                    "y1": y1,
+                    "y2": y2,
+                    "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
+                    "stroke-width": self._stroke_weight,
+                    "transform": f"rotate({self._rotation}, {x1}, {y1})",  # "translate(30,40) rotate(45)'
+                },
+            )
 
     def star(self, x, y, r1, r2, npoints):
         self._star(self, x, y, r1, r2, npoints, self._rotation)
