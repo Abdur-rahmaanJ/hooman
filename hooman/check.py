@@ -1,6 +1,14 @@
 from .result import Result
 import inspect
 
+_validation_enabled = False
+
+
+def set_validation(enabled: bool):
+    """Enable per-call argument type checks (slow: inspect on every draw)."""
+    global _validation_enabled
+    _validation_enabled = enabled
+
 
 def check_scatter_chart(option, value):
     if option == "hist_color":
@@ -84,6 +92,8 @@ def check_value(val, type_, value_name, range_=None):
 
 
 def verify_func_param(method, param_types, locals_):
+    if not _validation_enabled:
+        return
     param_names = inspect.getfullargspec(method)[0]
     for param in param_names:
         if param not in ["self"]:
