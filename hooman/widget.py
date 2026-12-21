@@ -193,4 +193,4 @@ class LockPattern:
             else:
                 self.on_win()
 
-        # self.reset_button.update()
+        self.reset_button.update()
