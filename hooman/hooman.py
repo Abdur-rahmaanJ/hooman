@@ -339,14 +339,14 @@ class Hooman:
             self._emit_svg(
                 "ellipse",
                 {
-                    "cx": x,
-                    "cy": y,
+                    "cx": x + width / 2 + self._tx,
+                    "cy": y + height / 2 + self._ty,
                     "rx": width / 2,
                     "ry": height / 2,
                     "fill": f"rgb({self._fill[0]},{self._fill[1]},{self._fill[2]})",
                     "stroke": f"rgb({self._stroke[0]},{self._stroke[1]},{self._stroke[2]})",
                     "stroke-width": self._stroke_weight,
-                    "transform": f"rotate({self._rotation}, {x}, {y})",  # "translate(30,40) rotate(45)'
+                    "transform": f"rotate({self._rotation}, {x + width / 2 + self._tx}, {y + height / 2 + self._ty})",  # "translate(30,40) rotate(45)'
                 },
             )
 
