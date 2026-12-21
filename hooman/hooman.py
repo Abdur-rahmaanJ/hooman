@@ -805,6 +805,7 @@ class Hooman:
             shutil.rmtree( 'hoomanvid' )
         except FileNotFoundError:
             pass
+        self._session_vars['record_counter'] = 0
 
     #    
     # day n time
