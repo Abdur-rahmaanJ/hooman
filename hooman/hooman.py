@@ -128,6 +128,8 @@ class Hooman:
         self.sysfont = "comicsansms"
         self._font_size = 10
         self._font = pygame.font.SysFont(self.sysfont, self._font_size)
+        self._text_font = self._font
+        self._text_font_key = (self.sysfont, self._font_size)
         self.pygame = pygame
         self.mouse_test_x = 0
         self.clock = pygame.time.Clock()
@@ -342,6 +344,14 @@ class Hooman:
     def square(self, x, y, width):
         self.rect(x, y, width, width)
     
+    def _get_font(self):
+        key = (self.sysfont, self._font_size)
+        if self._text_font_key != key:
+            self._text_font = pygame.font.SysFont(self.sysfont, self._font_size)
+            self._text_font_key = key
+            self._font = self._text_font
+        return self._text_font
+
     def text(self, letters, x, y):
         if not isinstance(letters, str):
             letters = str(letters)
@@ -353,7 +363,7 @@ class Hooman:
         }
         verify_func_param(self.text, param_types, locals())
 
-        font = pygame.font.SysFont(self.sysfont, self._font_size)
+        font = self._get_font()
         text = font.render(letters, True, self._fill)
         text = pygame.transform.rotate(text, self._rotation)
         self.screen.blit(text, (x, y))
