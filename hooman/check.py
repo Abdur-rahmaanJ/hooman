@@ -60,7 +60,7 @@ def check_value(val, type_, value_name, range_=None):
             if type_ in [int, float]:
                 if type(range_) in [list, tuple]:
                     if len(range_) == 2:
-                        if not range_[0] < val < range_[1]:
+                        if not range_[0] <= val <= range_[1]:
                             return Result.Fail(
                                 f"Value of {value_name} should be between {range_[0]} and {range_[1]}"
                             )
