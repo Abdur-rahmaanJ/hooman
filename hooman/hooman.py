@@ -830,7 +830,9 @@ class Hooman:
     #
 
     def save_svg(self, path):
-        # print(self._svg_commands)
+        if not self._svg:
+            print("warning! SVG mode not enabled, pass svg=True to Hooman()")
+            return
         SVG.save(self._svg_commands, path, self.WIDTH, self.HEIGHT)
 
 
