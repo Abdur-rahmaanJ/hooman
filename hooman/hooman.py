@@ -299,6 +299,13 @@ class Hooman:
     # shapes
     #
 
+    def _emit_svg(self, tag_name, attributes, content=""):
+        if not self._svg:
+            return
+        self._svg_commands.append(
+            SVG.tag(tag_name, content=content, attributes=attributes, self_close=content == "")
+        )
+
     def ellipse(self, x, y, width, height):
         param_types = {
             "x": [[int, float], []],
