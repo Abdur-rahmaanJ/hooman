@@ -10,6 +10,7 @@ import pygame.gfxdraw
 from math import pi
 from math import cos
 from math import sin
+from math import radians
 from math import sqrt
 import datetime
 
@@ -327,7 +328,17 @@ class Hooman:
                 svg_element = SVG.tag("rect", attributes=attributes, self_close=True)
                 self._svg_commands.append(svg_element)
         else:
-            self.regular_polygon(x, y, width, height, 4, 45)
+            cx = x + width / 2
+            cy = y + height / 2
+            ang = radians(self._rotation)
+            cos_a, sin_a = cos(ang), sin(ang)
+            hw, hh = width / 2, height / 2
+            corners = []
+            for dx, dy in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)):
+                corners.append(
+                    (cx + dx * cos_a - dy * sin_a, cy + dx * sin_a + dy * cos_a)
+                )
+            pygame.draw.polygon(self.screen, self._fill, corners)
 
     def square(self, x, y, width):
         self.rect(x, y, width, width)
